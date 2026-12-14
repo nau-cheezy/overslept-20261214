@@ -2,7 +2,8 @@
 """Emit the one-line entry for the oversleeping-excuse bounty.
 
 The entry lives in entry.txt next to this script. It must be exactly
-one line of at most 120 characters. The line is written to
+one line of at most 120 characters, plain ASCII, and two sentences
+ending with a full stop. The line is written to
 $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt, mode 0644)
 and printed. Standard library only, no network, no randomness: every
 run produces identical bytes.
@@ -27,6 +28,12 @@ def load_entry() -> str:
         raise ValueError(
             f"entry is {len(line)} characters, limit is {MAX_CHARS}"
         )
+    # Fail loudly on anything the bounty reader might mangle: the entry
+    # is plain ASCII prose, exactly two sentences, ending in a full stop.
+    if not line.isascii():
+        raise ValueError("entry must be plain ASCII")
+    if line.count(".") != 2 or not line.endswith(".") or ". " not in line:
+        raise ValueError("entry must be exactly two sentences ending in '.'")
     return line
 
 
